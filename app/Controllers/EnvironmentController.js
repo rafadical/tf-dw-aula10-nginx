@@ -1,10 +1,19 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import CONSTANTS from '../../bootstrap/config.js';
+class EnvironmentController {
+    async index(request, response) {
+        const isDocker = process.env.IS_DOCKER === 'true';
 
-export default async function EnvironmentController(request, response) {
-
-
-    /** TF 10 - Codar aqui */
-
+        return response.json({
+            environment: isDocker ? 'docker' : 'local',
+            database: {
+                host: process.env.POSTGRES_HOST,
+                port: Number(process.env.POSTGRES_PORT)
+            },
+            web: {
+                host: isDocker ? 'nodeweb_host' : 'localhost',
+                port: isDocker ? 8080 : Number(process.env.NODE_WEB_PORT)
+            }
+        });
+    }
 }
+
+export default new EnvironmentController();
